@@ -50,6 +50,7 @@ class Renamer:
         extensions: list[str] | None = None,
     ) -> list[dict]:
         results = []
+        planned: set[Path] = set()
         for file_path in scan_files(source_dir, recursive=recursive, extensions=extensions):
             new_stem = transform(file_path.stem, file_path)
             new_name = f"{new_stem}{file_path.suffix}"
@@ -64,7 +65,7 @@ class Renamer:
                 })
                 continue
 
-            resolved = resolve_conflict(dest, self.conflict_strategy)
+            resolved = resolve_conflict(dest, self.conflict_strategy, planned)
             if resolved is None:
                 results.append({
                     "src": file_path,
@@ -73,6 +74,7 @@ class Renamer:
                     "reason": "文件名冲突(跳过)",
                 })
             else:
+                planned.add(resolved)
                 results.append({
                     "src": file_path,
                     "dst": resolved,

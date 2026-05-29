@@ -47,6 +47,7 @@ class Archiver:
         recursive: bool = False,
     ) -> list[dict]:
         results = []
+        planned: set[Path] = set()
         for file_path in scan_files(source_dir, recursive=recursive):
             file_time = self._get_file_time(file_path)
             subfolder = self._get_subfolder(file_time)
@@ -61,7 +62,7 @@ class Archiver:
                 })
                 continue
 
-            resolved = resolve_conflict(dest, self.conflict_strategy)
+            resolved = resolve_conflict(dest, self.conflict_strategy, planned)
             if resolved is None:
                 results.append({
                     "src": file_path,
@@ -70,6 +71,7 @@ class Archiver:
                     "reason": "文件名冲突(跳过)",
                 })
             else:
+                planned.add(resolved)
                 results.append({
                     "src": file_path,
                     "dst": resolved,

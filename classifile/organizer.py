@@ -116,6 +116,7 @@ class Organizer:
 
         undo_ops = []
         created_dirs = set()
+        planned: set[Path] = set()
         operations = reversed(last.get("operations", []))
         for op in operations:
             src = Path(op["src"])
@@ -137,7 +138,7 @@ class Organizer:
             try:
                 original_src.parent.mkdir(parents=True, exist_ok=True)
                 from classifile.utils import resolve_conflict
-                resolved = resolve_conflict(original_src, self.config.get("conflict_strategy", "suffix"))
+                resolved = resolve_conflict(original_src, self.config.get("conflict_strategy", "suffix"), planned)
                 if resolved is None:
                     undo_ops.append({
                         "src": str(current_location),
@@ -147,6 +148,7 @@ class Organizer:
                     })
                     continue
 
+                planned.add(resolved)
                 if current_location.parent != original_src.parent:
                     created_dirs.add(current_location.parent)
 

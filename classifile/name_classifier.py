@@ -70,6 +70,7 @@ class NameClassifier:
     ) -> list[dict]:
         target = target_dir or source_dir
         results = []
+        planned: set[Path] = set()
         for file_path in scan_files(source_dir, recursive=recursive):
             folder_name = self.classify(file_path)
             if folder_name is None:
@@ -94,7 +95,7 @@ class NameClassifier:
                 })
                 continue
 
-            resolved = resolve_conflict(dest, self.conflict_strategy)
+            resolved = resolve_conflict(dest, self.conflict_strategy, planned)
             if resolved is None:
                 results.append({
                     "src": file_path,
@@ -103,6 +104,7 @@ class NameClassifier:
                     "reason": "文件名冲突(跳过)",
                 })
             else:
+                planned.add(resolved)
                 results.append({
                     "src": file_path,
                     "dst": resolved,

@@ -23,7 +23,6 @@ def main():
             min_size=(800, 550),
             text_select=True,
             frameless=True,
-            icon=str(icon_path),
         )
 
         api._set_window(window)
@@ -41,7 +40,7 @@ def main():
                 pass
 
         print("ClassiFile 窗口已创建，等待加载...", flush=True)
-        webview.start(center_window, debug=False)
+        webview.start(center_window, debug=False, icon=str(icon_path))
 
     except ImportError as e:
         print(f"启动失败，缺少依赖: {e}", flush=True)

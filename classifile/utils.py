@@ -15,8 +15,10 @@ OPERATIONS_LOG = APP_DATA_DIR / "operations.json"
 MAX_LOG_ENTRIES = 20
 
 
-def resolve_conflict(dest: Path, strategy: str = "suffix") -> Path | None:
-    if not dest.exists():
+def resolve_conflict(dest: Path, strategy: str = "suffix", planned: set[Path] | None = None) -> Path | None:
+    occupied = dest.exists() or (planned is not None and dest in planned)
+
+    if not occupied:
         return dest
 
     match strategy:
@@ -32,7 +34,7 @@ def resolve_conflict(dest: Path, strategy: str = "suffix") -> Path | None:
             while True:
                 new_name = f"{stem}_{counter}{suffix}"
                 new_dest = parent / new_name
-                if not new_dest.exists():
+                if not new_dest.exists() and not (planned is not None and new_dest in planned):
                     return new_dest
                 counter += 1
         case _:
