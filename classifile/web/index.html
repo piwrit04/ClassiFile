@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#F8F9FA" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#1A1A2E" media="(prefers-color-scheme: dark)">
+    <title>ClassiFile</title>
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <link rel="preconnect" href="https://unpkg.com">
+    <link rel="preconnect" href="https://cdn.tailwindcss.com">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { 50:'#F0EDFF',100:'#DDD6FE',200:'#C4B5FD',300:'#A78BFA',400:'#8B5CF6',500:'#6C5CE7',600:'#5B4BD5',700:'#4C3CC0',800:'#3D2DA0',900:'#2E1F80' },
+                        success: '#00B894', warning: '#FDCB6E', danger: '#E17055',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body class="bg-gray-50 dark:bg-[#1A1A2E] text-gray-900 dark:text-gray-100 min-h-screen font-sans overflow-hidden">
+    <div id="app" class="flex h-screen">
+        <aside :class="['sidebar', sidebarCollapsed ? 'sidebar-collapsed' : '']" role="navigation" aria-label="主导航">
+            <div class="sidebar-header" @dblclick="toggleMaximize">
+                <div class="flex items-center gap-3 overflow-hidden">
+                    <transition name="fade">
+                        <img v-if="!sidebarCollapsed" src="favicon.ico" alt="ClassiFile" width="32" height="32" class="w-8 h-8 rounded-lg shrink-0 object-contain">
+                    </transition>
+                    <transition name="fade">
+                        <span v-if="!sidebarCollapsed" class="text-base font-bold tracking-tight whitespace-nowrap">ClassiFile</span>
+                    </transition>
+                </div>
+                <button @click.stop="toggleSidebar" class="sidebar-toggle"
+                        :aria-label="sidebarCollapsed ? '展开侧边栏' : '折叠侧边栏'"
+                        :title="sidebarCollapsed ? '展开侧边栏' : '折叠侧边栏'">
+                    <svg :class="['w-4 h-4 transition-transform duration-300', sidebarCollapsed ? 'rotate-180' : '']" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/>
+                    </svg>
+                </button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <button v-for="tab in tabs" :key="tab.id"
+                        @click="activeTab = tab.id"
+                        :class="['sidebar-item', activeTab === tab.id ? 'sidebar-item-active' : '']"
+                        :title="sidebarCollapsed ? tab.label : ''"
+                        :aria-label="tab.label"
+                        :aria-current="activeTab === tab.id ? 'page' : undefined">
+                    <span class="text-lg shrink-0" aria-hidden="true">{{ tab.icon }}</span>
+                    <transition name="fade">
+                        <span v-if="!sidebarCollapsed" class="text-sm font-medium whitespace-nowrap">{{ tab.label }}</span>
+                    </transition>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button @click="toggleTheme" class="sidebar-item w-full"
+                        :aria-label="isDark ? '切换亮色模式' : '切换暗色模式'"
+                        :title="isDark ? '切换亮色' : '切换暗色'">
+                    <svg v-if="isDark" class="w-5 h-5 text-yellow-400 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"/>
+                    </svg>
+                    <svg v-else class="w-5 h-5 text-gray-500 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                        <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/>
+                    </svg>
+                    <transition name="fade">
+                        <span v-if="!sidebarCollapsed" class="text-sm">{{ isDark ? '亮色模式' : '暗色模式' }}</span>
+                    </transition>
+                </button>
+            </div>
+        </aside>
+
+        <div class="flex-1 flex flex-col min-w-0">
+            <div class="titlebar" @dblclick="toggleMaximize" role="banner">
+                <div class="titlebar-drag flex-1">
+                    <span class="text-xs text-gray-500 dark:text-gray-400 pl-3 select-none">{{ currentTabLabel }}</span>
+                </div>
+                <div class="titlebar-controls">
+                    <button @click.stop="minimizeWindow" class="titlebar-btn" aria-label="最小化" title="最小化">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/></svg>
+                    </button>
+                    <button @click.stop="toggleMaximize" class="titlebar-btn" :aria-label="isMaximized ? '还原' : '最大化'" :title="isMaximized ? '还原' : '最大化'">
+                        <svg v-if="isMaximized" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4"/></svg>
+                        <svg v-else class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5v-4m0 4h-4m4 0l-5-5"/></svg>
+                    </button>
+                    <button @click.stop="closeWindow" class="titlebar-btn titlebar-btn-close" aria-label="关闭" title="关闭">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <main class="flex-1 overflow-y-auto px-6 py-4" id="main-content" role="main">
+                <component :is="currentComponent" :config="config"></component>
+            </main>
+
+            <footer class="px-6 py-2 bg-white dark:bg-[#16213E] border-t border-gray-200 dark:border-gray-700 text-xs text-gray-500 dark:text-gray-400" role="contentinfo">
+                <span>{{ statusText }}</span>
+            </footer>
+        </div>
+
+        <div v-if="toasts.length" class="fixed top-4 right-4 z-50 flex flex-col gap-2" aria-live="polite" aria-atomic="true">
+            <div v-for="toast in toasts" :key="toast.id"
+                 :class="[
+                     'px-4 py-3 rounded-lg shadow-lg text-sm font-medium animate-slide-in flex items-center gap-2 min-w-[280px]',
+                     toast.type === 'success' ? 'bg-success text-white' :
+                     toast.type === 'error' ? 'bg-danger text-white' :
+                     'bg-warning text-gray-900'
+                 ]"
+                 role="alert">
+                <span aria-hidden="true">{{ toast.type === 'success' ? '✓' : toast.type === 'error' ? '✕' : '⚠' }}</span>
+                <span>{{ toast.message }}</span>
+            </div>
+        </div>
+
+        <div v-if="confirmDialog.show" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40" role="dialog" aria-modal="true" :aria-label="confirmDialog.title">
+            <div class="bg-white dark:bg-[#16213E] rounded-xl shadow-2xl p-6 max-w-sm w-full mx-4">
+                <h3 class="text-lg font-semibold mb-2">{{ confirmDialog.title }}</h3>
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-6">{{ confirmDialog.message }}</p>
+                <div class="flex justify-end gap-3">
+                    <button @click="confirmDialog.show = false; confirmDialog.onCancel?.()"
+                            class="px-4 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">取消</button>
+                    <button @click="confirmDialog.show = false; confirmDialog.onConfirm?.()"
+                            class="px-4 py-2 text-sm rounded-lg bg-brand-500 text-white hover:bg-brand-600 transition-colors">确认</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="components/ext-classify.js"></script>
+    <script src="components/name-classify.js"></script>
+    <script src="components/rename.js"></script>
+    <script src="components/archive.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
